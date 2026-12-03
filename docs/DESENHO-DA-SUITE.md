@@ -4,7 +4,7 @@
 
 ### O painel de gestão que nasce junto com cada chatbot do BotAí
 
-*Documento de desenho · versão 1 · 02/12/2026 · aguardando aprovação do Erling*
+*Documento de desenho · versão 2 · 02/12/2026 · decisões do Erling incluídas*
 
 </div>
 
@@ -336,7 +336,7 @@ src/
 1. Cada domínio é **dono das suas pastas**.
 2. **Um domínio não importa as entranhas de outro**, só o `index.ts` dele. O caixa pergunta à agenda o que foi atendido por `agenda/index.ts`, nunca por `agenda/server/...`. Uma regra do ESLint garante isso.
 3. **Rotas finas:** validar, chamar o domínio, responder. A regra de negócio fica no domínio, onde é testada.
-4. **Nomes em português** para os domínios e as regras do negócio. É o idioma do produto e de quem mantém.
+4. **Tudo em português**: pastas, domínios, regras, **funções e hooks** (`calcularHorariosLivres`, `useAgendaDaSemana`, `lancarNoCaixa`). Ficam em inglês só os nomes que o próprio framework exige (`page.tsx`, `route.ts`, `index.ts`) e as palavras fixas do React (`use…`).
 5. O **celular** repete as pastas de domínio (`agenda/`, `clientes/`…) e usa os mesmos hooks gerados, schemas e traduções.
 
 ---
@@ -363,7 +363,7 @@ src/
 
 ## 8. IA nativa
 
-A IA está **no núcleo** do plano Full e pode ser **desligada** por negócio. Desligada, a suíte funciona inteira, só sem as ajudas.
+A IA está **no núcleo** do plano **Bot + Suíte IA** e pode ser **desligada** por negócio. Desligada, a suíte funciona inteira, só sem as ajudas.
 
 | Onde | O que a IA faz |
 |---|---|
@@ -403,7 +403,7 @@ Como o shadcn/ui trabalha com variáveis de CSS, trocar o tema é trocar as vari
 ## 10. Entrada e login
 
 ```
- tisunami.com ──[ botão "BotAí" no header ]──▶ app.tisunami.com/entrar
+ tisunami.com ──[ botão "BotAí" no header ]──▶ botaiapp.tisunami.com/entrar
                                                      │
                                   Firebase: e-mail e senha · Google · Microsoft
                                                      │
@@ -415,7 +415,7 @@ Como o shadcn/ui trabalha com variáveis de CSS, trocar o tema é trocar as vari
 ```
 
 - **Botão "BotAí" no header do tisunami.com** leva direto ao login. O site é outro repositório (`tisunami-landing`) e **está congelado**: o botão entra quando o login da suíte existir, e só com o OK do Erling.
-- A suíte mora em um endereço próprio, como **`app.tisunami.com`**.
+- A suíte mora em **`botaiapp.tisunami.com`** (nome ainda pode mudar).
 - Na web, depois do login, o backend cria um **cookie de sessão seguro** (Firebase Admin). No celular, o app envia o token do Firebase em cada chamada.
 - **Convite de funcionário por e-mail:** o dono convida, a pessoa cria a senha e já entra no negócio certo, com o papel certo.
 - **Papéis:**
@@ -435,18 +435,22 @@ Como o shadcn/ui trabalha com variáveis de CSS, trocar o tema é trocar as vari
 
 ## 11. Planos
 
-| | **Bot** | **Bot + Suíte** | **Full** |
-|---|---|---|---|
-| Chatbot (WhatsApp, site, iframe) | ✅ | ✅ | ✅ |
-| O bot lê de | configuração (JSON) | **a suíte, ao vivo** | **a suíte, ao vivo** |
-| Agenda, tarefas, catálogo, caixa, clientes | — | ✅ | ✅ |
-| App do celular | — | ✅ | ✅ |
-| Tema e logo próprios | — | ✅ | ✅ |
-| IA nativa na suíte | — | — | ✅ |
+| | **Bot** | **Bot + Agenda** | **Bot + Suíte** | **Bot + Suíte IA** |
+|---|---|---|---|---|
+| Chatbot (WhatsApp, site, iframe) | ✅ | ✅ | ✅ | ✅ |
+| O bot lê de | configuração (JSON) | **a agenda, ao vivo** + configuração | **a suíte inteira, ao vivo** | **a suíte inteira, ao vivo** |
+| 📅 Agenda (com equipe) e ✅ Tarefas | — | ✅ | ✅ | ✅ |
+| 🏷️ Catálogo, 💰 Caixa, 👥 Clientes | — | — | ✅ | ✅ |
+| 📱 App do celular | — | ✅ | ✅ | ✅ |
+| 🎨 Tema e logo próprios | — | ✅ | ✅ | ✅ |
+| 🧠 IA no núcleo da suíte | — | — | — | ✅ |
 
+- **Bot:** a porta de entrada, como o BotAí é hoje.
+- **Bot + Agenda:** para quem vive de horário marcado e ainda não precisa de caixa e estoque.
+- **Bot + Suíte:** todos os aplicativos liberados.
+- **Bot + Suíte IA:** todos os aplicativos com a IA no núcleo (seção 8).
 - Preços **a definir**, seguindo a lógica do BotAí: mensalidade que cresce com a complexidade e o volume.
-- O plano **Bot** é a porta de entrada; a suíte é o próximo passo natural.
-- Cada plano é uma lista de recursos ligados em `tenant/`. Trocar de plano não muda código.
+- Cada plano é uma lista de recursos ligados em `tenant/`. Subir ou descer de plano não muda código, e nenhum dado é apagado ao descer: os módulos só ficam fechados.
 
 ---
 
@@ -552,24 +556,34 @@ Como o shadcn/ui trabalha com variáveis de CSS, trocar o tema é trocar as vari
 |---|---|---|
 | **0 · Fundação** | Monorepo, CI, Neon, Firebase, login, negócios e papéis, tema, idiomas, shadcn | Entrar e ver o painel vazio com a cara do negócio |
 | **1 · Equipe, Catálogo e Agenda** | Profissionais, expedientes, bloqueios, itens, agenda com cards e sem conflito | Marcar e remarcar pelo painel |
-| **2 · Bot lendo a suíte** | API do bot v1, chaves por negócio, avisos assinados; no BotAí, a `FonteSuite` | **Piloto:** uma barbearia real com o bot marcando na agenda da suíte |
+| **2 · Bot lendo a suíte** | API do bot v1, chaves por negócio, avisos assinados; no BotAí, a `FonteSuite` | **Piloto:** o negócio piloto do Erling, criado do zero, com o bot marcando na agenda da suíte |
 | **3 · Clientes** | Cadastro, importação por planilha, deduplicação, aviso de cliente novo, LGPD | O bot cadastra e avisa sozinho |
 | **4 · Tarefas e Caixa** | To-do do dia, atender e lançar, vendas, estoque, estorno, fechamento, reposição | Fechar o primeiro dia de caixa |
-| **5 · App Android** | Expo: login, avisos, agenda, clientes, atendimento do bot | APK instalado no celular do dono piloto |
-| **6 · IA nativa (Full)** | Resumo do dia, clientes sumidos, reposição, descrições | Liga e desliga por negócio |
+| **5 · App Android** | Expo: login, avisos, agenda, clientes, atendimento do bot (sem internet: só consulta) | APK instalado no celular do dono piloto |
+| **6 · IA nativa (Bot + Suíte IA)** | Resumo do dia, clientes sumidos, reposição, descrições | Liga e desliga por negócio |
 | **7 · Lançamento** | Botão "BotAí" no tisunami.com (com OK), planos, cobrança | Primeiro cliente pagante da suíte |
 
 ---
 
-## 15. Decisões que precisam do seu OK
+## 15. Decisões
 
-1. **Endereço da suíte:** `app.tisunami.com`?
-2. **Nomes e preços dos planos** (Bot · Bot + Suíte · Full).
-3. **Papéis da seção 10:** o funcionário vê o caixa do dia todo ou só os próprios lançamentos?
-4. **Ferramentas de base:** Drizzle como ORM e pnpm + Turborepo para o monorepo.
-5. **Nomes em português** para domínios e regras do código (`agenda/`, `caixa/`…).
-6. **Celular offline:** só consulta sem internet (recomendado no começo) ou também marcar e lançar sem internet?
-7. **Negócio piloto** para a fase 2.
+### ✅ Decididas pelo Erling (02/12/2026)
+
+| Tema | Decisão |
+|---|---|
+| Banco e serviços | Postgres (Neon) para os dados do negócio + Firebase para login, avisos, arquivos e erros |
+| Endereço | `botaiapp.tisunami.com` (pode mudar) |
+| Planos | Bot · Bot + Agenda · Bot + Suíte · Bot + Suíte IA (seção 11) |
+| Ferramentas de base | Drizzle (banco) e pnpm + Turborepo (monorepo) |
+| Idioma do código | Tudo em português, inclusive funções e hooks |
+| Celular sem internet | Só consulta: agenda, clientes e avisos já carregados. Marcar e lançar exigem internet |
+| Piloto | Um negócio piloto criado do zero pelo Erling |
+
+### ⏳ Ainda em aberto
+
+1. **Preços** de cada plano.
+2. **Caixa e funcionário:** o funcionário vê o caixa do dia inteiro ou só os próprios lançamentos? (Proposta na seção 10: só os próprios.)
+3. **Nome final do endereço** (`botaiapp.tisunami.com` por enquanto).
 
 ---
 
