@@ -124,6 +124,23 @@
 - Ficha do cliente com histórico de agendamentos, compras, faltas e observações.
 - **LGPD:** botão para apagar o cliente a pedido dele e registro do consentimento.
 
+#### 🧠 Memória de cliente (o bot lembra de cada um)
+O bot guarda **pequenos dados de cada cliente**, como um bom vendedor de balcão faria:
+
+| O que guarda | De onde vem | Para que serve |
+|---|---|---|
+| Nome e como gosta de ser chamado | conversa | "Fala, Zé!" em vez de "Olá, cliente" |
+| Aniversário | conversa ou cadastro | parabéns no dia (com cupom, se o dono quiser) |
+| Produtos e serviços de que gosta | compras + conversa ("adorei aquela pomada") | sugestão certeira |
+| Últimas compras com data | 💰 Caixa / 🏷️ Catálogo | gancho de recompra |
+| Coisas importantes ditas | conversa ("tenho alergia a X", "só posso sábado") | atendimento que presta atenção |
+
+- **Ganchos de venda:** "curtiu aquela pomada que você levou semana passada?" e, **depois de ~30 dias** (ou do ciclo do produto), "aquela pomada ainda tem? Se estiver acabando, já separo outra pra você".
+- O ciclo de recompra pode ser ajustado **por produto** (pomada 30 dias, shampoo 45, ração 25…).
+- **A IA anota, o dono vê:** cada lembrança aparece na ficha do cliente e pode ser editada ou apagada (LGPD: o cliente pode pedir para esquecer).
+- **Custo no WhatsApp:** mensagem ativa de venda é categoria *marketing* na Meta (≈ R$ 0,32 cada). Por isso os ganchos proativos vêm em **franquia por plano** (seção 11); dentro de uma conversa que o cliente começou, lembrar é de graça.
+- Tabela nova: `memorias_cliente` (`id`, `negocio_id`, `cliente_id`, `tipo` (`preferencia` · `data` · `fato`), `texto`, `origem`, `criado_em`) e campo `ciclo_recompra_dias` em `itens`.
+
 ---
 
 ## 3. Modelo de dados (Postgres)
@@ -449,7 +466,51 @@ Como o shadcn/ui trabalha com variáveis de CSS, trocar o tema é trocar as vari
 - **Bot + Agenda:** para quem vive de horário marcado e ainda não precisa de caixa e estoque.
 - **Bot + Suíte:** todos os aplicativos liberados.
 - **Bot + Suíte IA:** todos os aplicativos com a IA no núcleo (seção 8).
-- Preços **a definir**, seguindo a lógica do BotAí: mensalidade que cresce com a complexidade e o volume.
+
+### 💵 Preços (aprovados em 02/12/2026)
+
+| | **Bot** | **Bot + Agenda** | **Bot + Suíte** | **Bot + Suíte IA** |
+|---|---|---|---|---|
+| **Mensalidade** | **R$ 149** | **R$ 249** | **R$ 397** | **R$ 597** |
+| Respostas do bot por mês | 2.000 | 3.000 | 5.000 | 10.000 |
+| Profissionais incluídos | — | 3 | 5 | 10 |
+| Lembretes de horário (WhatsApp) | — | 300 | 600 | 1.000 |
+| Ganchos de venda e aniversário | — | — | só dentro da conversa | **150 mensagens ativas** |
+| Plano anual | 2 meses grátis | 2 meses grátis | 2 meses grátis | 2 meses grátis |
+
+**Extras:** profissional a mais R$ 29 · pacote de +1.000 respostas R$ 39 · mensagens ativas além da franquia pelo custo da Meta + 20% · implantação assistida da suíte (importar planilhas de clientes e itens) R$ 297, opcional.
+
+#### Quanto custa para nós (por cliente, por mês)
+
+Premissas: Claude Haiku 5.5 (US$ 0,10 / 0,50 por milhão de tokens), dólar a R$ 5,50, ~6.500 tokens por resposta da Marina com folga de 50% para revalidações → **≈ R$ 0,007 por resposta**. Custo fixo da plataforma (Vercel Pro US$ 20, Neon ~US$ 20, servidor do motor, domínio, Firebase com alerta de gasto) ≈ **R$ 450/mês**, rateado entre ~30 clientes. Gateway + impostos (Simples) ≈ **11%** do preço. Suporte avaliado a R$ 100/hora.
+
+| Custo | Bot | Agenda | Suíte | Suíte IA |
+|---|---|---|---|---|
+| Tokens do bot | R$ 14 | R$ 21 | R$ 35 | R$ 70 |
+| IA no núcleo + memória de cliente | — | — | R$ 2 | R$ 10 |
+| Plataforma (rateio + banco) | R$ 15 | R$ 20 | R$ 25 | R$ 30 |
+| WhatsApp (lembretes utilidade R$ 0,035; marketing R$ 0,32) | R$ 5 | R$ 11 | R$ 21 | R$ 83 |
+| Gateway + impostos (11%) | R$ 16 | R$ 27 | R$ 44 | R$ 66 |
+| Suporte (20 · 30 · 45 · 60 min) | R$ 33 | R$ 50 | R$ 75 | R$ 100 |
+| **Custo total** | **R$ 83** | **R$ 129** | **R$ 202** | **R$ 359** |
+| **Sobra (margem)** | **R$ 66 (44%)** | **R$ 120 (48%)** | **R$ 195 (49%)** | **R$ 238 (40%)** |
+
+- Os números são **teto**: com o cliente usando metade da franquia (o normal), a margem passa de 55%.
+- **O maior custo é suporte, não IA.** O Dave criando o bot sozinho e a suíte autoexplicativa são o que segura a margem.
+- O rateio da plataforma cai com escala: com 100 clientes, ~R$ 5 por cliente.
+
+#### Por que o cliente paga (vale a pena para ele?)
+
+Exemplo: barbearia com 5 barbeiros, corte a R$ 45.
+
+| Plano | Se paga com… | O que ele ganha que não tinha |
+|---|---|---|
+| Bot (R$ 149) | **4 cortes** por mês | atendimento 24h; ninguém fica sem resposta de madrugada |
+| Bot + Agenda (R$ 249) | **6 cortes** | o bot marca sozinho e lembra o cliente na véspera (menos falta) |
+| Bot + Suíte (R$ 397) | **9 cortes** | caixa, estoque e clientes num lugar; bot que vende produto com estoque real |
+| Bot + Suíte IA (R$ 597) | **14 cortes** | ganchos de recompra e aniversário: 150 mensagens com 10% de retorno = 15 vendas extras, mais o "cliente sumido" de volta |
+
+**Referência de mercado (out/2026, valores de comparativos, conferir no site oficial):** AppBarber R$ 79,90 (1 profissional) a ~R$ 220 (6+), Trinks ~R$ 110 (1–2 profissionais) a ~R$ 299, **só agenda**, com WhatsApp cobrado à parte. Nosso Bot + Agenda custa um pouco mais que eles e já vem com um atendente com IA que marca sozinho: é o argumento de venda.
 - Cada plano é uma lista de recursos ligados em `tenant/`. Subir ou descer de plano não muda código, e nenhum dado é apagado ao descer: os módulos só ficam fechados.
 
 ---
@@ -581,8 +642,8 @@ Como o shadcn/ui trabalha com variáveis de CSS, trocar o tema é trocar as vari
 
 ### ⏳ Ainda em aberto
 
-1. **Preços** de cada plano.
-2. **Caixa e funcionário:** o funcionário vê o caixa do dia inteiro ou só os próprios lançamentos? (Proposta na seção 10: só os próprios.)
+1. ~~Preços~~ **aprovados pelo Erling em 02/12/2026** (seção 11).
+2. **Caixa e funcionário:** proposta: vira **uma chave nas configurações do negócio** ("funcionário vê o caixa do dia inteiro"), desligada por padrão (vê só os próprios lançamentos). Cada dono decide.
 3. **Nome final do endereço** (`botaiapp.tisunami.com` por enquanto).
 
 ---
