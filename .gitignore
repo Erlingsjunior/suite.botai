@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.next/
+dist/
+coverage/
+.turbo/
+*.log
+# credenciais do Firebase e chaves de serviço
+*service-account*.json
+google-services.json
