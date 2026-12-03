@@ -7,8 +7,8 @@
 **Agenda · Tarefas · Catálogo · Caixa · Clientes · Equipe**
 na web e no celular, com o bot lendo tudo **ao vivo**
 
-![status](https://img.shields.io/badge/status-desenho%20aprovado-2ea44f)
-![fase](https://img.shields.io/badge/fase-0%20·%20funda%C3%A7%C3%A3o-blue)
+![status](https://img.shields.io/badge/status-agenda%20rodando-2ea44f)
+![fase](https://img.shields.io/badge/fase-1%20·%20agenda-blue)
 ![idiomas](https://img.shields.io/badge/idiomas-pt%20·%20es%20·%20en-orange)
 ![web](https://img.shields.io/badge/web-Next.js-black)
 ![mobile](https://img.shields.io/badge/mobile-Expo%20(Android)-3ddc84)
@@ -163,7 +163,40 @@ suite.botai/
     └── DESENHO-DA-SUITE.md   📖 o desenho completo
 ```
 
-> 🚧 Hoje o repositório tem só o desenho. As pastas acima nascem na **Fase 0**.
+> 🚧 Hoje existem `apps/web` com **Agenda, Equipe e Catálogo (serviços)** e os pacotes `contrato`, `cliente`, `i18n`, `tema` e `config`. Os outros domínios e o app de celular chegam nas próximas fases.
+
+---
+
+## ▶️ Como rodar
+
+Precisa de **Node 22** e **pnpm** (`corepack enable` instala a versão certa). Não precisa de conta em nada: o banco é um Postgres local em WebAssembly (PGlite) e o login usa um usuário de teste.
+
+```bash
+pnpm install
+pnpm dev        # gera o cliente da API e sobe http://localhost:3100
+```
+
+1. Abra <http://localhost:3100> e clique em **Entrar com o usuário de teste**.
+2. Em **Equipe**, cadastre um profissional e clique em **Expediente** para dizer os dias e horários.
+3. Em **Agenda**, clique em **Novo agendamento** (ou num horário vazio da grade), escolha serviço e horário e marque.
+4. Abra o card e use **Remarcar**, ou arraste o card na grade. Tente um horário já ocupado: a suíte bloqueia e sugere os livres mais perto.
+
+| Comando | O que faz |
+|---|---|
+| `pnpm test` | Todos os testes (regras da agenda, banco com RLS e `sem_conflito`, API contra o contrato, telas, traduções, tema) |
+| `pnpm typecheck` | TypeScript em todos os pacotes |
+| `pnpm lint` | ESLint, incluindo a regra de um domínio não entrar nas pastas de outro |
+| `pnpm gerar` | Regenera `packages/cliente` a partir de `packages/contrato/openapi.yaml` |
+
+**Dados locais:** ficam em `apps/web/.dados/` (fora do Git). Apague a pasta para começar do zero; o negócio de teste e três serviços voltam sozinhos.
+
+**Configuração:** copie `apps/web/.env.example` para `apps/web/.env`. Vazio funciona. Para usar um Postgres de verdade, preencha `DATABASE_URL`; para o login real, as variáveis `FIREBASE_*` (o modo de teste só liga fora de produção).
+
+**Decisões desta primeira entrega:**
+
+- **Kubb 4** (e não 5) porque o Kubb 5 pede Node 22.22+; o código gerado é o mesmo formato.
+- **Avisos ao dono** saem por `notificacoes/` (`avisarDono`). O canal do app Tagged está só desenhado: ainda não envia nada.
+- O bot ainda não chama a suíte. A regra que ele vai usar (`criarAgendamento(..., "bot")`, horários livres, 🤖 no card) já existe e está testada.
 
 ---
 

@@ -10,3 +10,9 @@ coverage/
 # credenciais do Firebase e chaves de serviço
 *service-account*.json
 google-services.json
+# código gerado pelo Kubb (rode `pnpm gerar`)
+packages/cliente/src/gerado/
+# banco local de desenvolvimento (PGlite)
+.dados/
+next-env.d.ts
+*.tsbuildinfo

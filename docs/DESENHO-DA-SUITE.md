@@ -397,6 +397,17 @@ A IA está **no núcleo** do plano **Bot + Suíte IA** e pode ser **desligada** 
 - **Mínimo de dados:** a IA recebe só o necessário para a tarefa. Nada de telefone ou e-mail quando não precisa.
 - **A IA sugere, o dono decide.** Nenhuma ação com efeito externo (mandar mensagem, mudar preço) acontece sem um clique do dono.
 
+### 🤝 O parceiro embutido (a visão "Muse")
+
+O objetivo é um assistente que **parece totalmente inteligente porque faz as coisas de verdade**: ele não só conversa, ele **opera a suíte** pelo dono.
+
+- **Dentro de cada aplicativo:** um painel de conversa sempre à mão no canto da suíte web. "Remarca a Ana para sexta às 15h", "quanto vendi de pomada este mês?", "me lembra de ligar pro fornecedor amanhã". O assistente usa a mesma API da suíte, com as mesmas permissões de quem está logado.
+- **No celular:** uma **bolha flutuante** (como as "conversas em bolha" do Android) que fica na tela por cima de outros apps, para o dono ter o parceiro sempre por perto. Precisa de módulo nativo no Expo (API de bolhas do Android).
+- **Conversa facilitadora:** respostas prontas para tocar, reação com emoji e o mesmo visual de vidro do chat do BotAí (o motor já tem isso desde 03/12/2026).
+- **Mostra antes de fazer:** toda ação aparece como um cartão ("Remarcar Ana: qui 14h → sex 15h · [Confirmar]"). A IA sugere, o dono confirma.
+- **Por que funciona:** a inteligência vem de **dados reais e ações reais**, não de um modelo gigante. Por isso a suíte precisa ser bonita, elegante e moderna: o assistente é tão bom quanto os aplicativos que ele opera.
+- **Rosto:** um avatar com expressão fica para uma fase futura.
+
 ---
 
 ## 9. Idiomas e personalização por cliente

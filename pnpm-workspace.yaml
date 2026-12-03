@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# pnpm 12 bloqueia scripts de instalação por padrão: nenhum destes precisa rodar.
+allowBuilds:
+  es5-ext: false
+  "@firebase/util": false
+  "@parcel/watcher": false
+  "@swc/core": false
+  protobufjs: false

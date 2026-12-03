@@ -1,0 +1,15 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "stream",
+  "tasks": {
+    "gerar": {
+      "inputs": ["kubb.config.ts", "../contrato/openapi.yaml"],
+      "outputs": ["src/gerado/**"]
+    },
+    "dev": { "dependsOn": ["^gerar"], "cache": false, "persistent": true },
+    "build": { "dependsOn": ["^gerar", "^build"], "outputs": [".next/**", "!.next/cache/**", "dist/**"] },
+    "test": { "dependsOn": ["^gerar"], "outputs": [] },
+    "typecheck": { "dependsOn": ["^gerar"], "outputs": [] },
+    "lint": { "outputs": [] }
+  }
+}

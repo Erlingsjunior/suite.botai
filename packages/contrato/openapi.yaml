@@ -1,0 +1,743 @@
+openapi: 3.1.0
+info:
+  title: Suíte T.I.Sunami · API do painel
+  version: 0.1.0
+  description: |
+    Contrato único da Suíte (fase 1: agenda, equipe e itens de serviço).
+    O Kubb gera, a partir deste arquivo, os tipos, os schemas Zod, o cliente HTTP
+    e os hooks do TanStack Query em `@suite/cliente`. Não edite o código gerado à mão:
+    mude aqui e rode `pnpm gerar`.
+
+    Convenções:
+    - Dinheiro em centavos (inteiro).
+    - Instantes em ISO 8601 com fuso (`2026-12-03T12:00:00.000Z`).
+    - Datas do calendário (`YYYY-MM-DD`) e horas de expediente (`HH:MM`) são no fuso do negócio.
+servers:
+  - url: /
+tags:
+  - name: sessao
+  - name: negocio
+  - name: equipe
+  - name: itens
+  - name: agenda
+
+paths:
+  /api/v1/sessao:
+    get:
+      tags: [sessao]
+      operationId: obterSessao
+      summary: Quem está logado e em qual negócio
+      responses:
+        "200":
+          description: Sessão ativa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Sessao" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+    post:
+      tags: [sessao]
+      operationId: entrar
+      summary: Cria a sessão (token do Firebase ou usuário de teste no modo de desenvolvimento)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Entrar" }
+      responses:
+        "200":
+          description: Sessão criada (cookie `suite_sessao`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Sessao" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+    delete:
+      tags: [sessao]
+      operationId: sair
+      summary: Encerra a sessão
+      responses:
+        "204": { description: Sessão encerrada }
+
+  /api/v1/negocio:
+    patch:
+      tags: [negocio]
+      operationId: atualizarNegocio
+      summary: Atualiza nome, fuso, idioma padrão e tema do negócio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NegocioAtualizar" }
+      responses:
+        "200":
+          description: Negócio atualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Negocio" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+
+  /api/v1/profissionais:
+    get:
+      tags: [equipe]
+      operationId: listarProfissionais
+      responses:
+        "200":
+          description: Profissionais do negócio
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Profissional" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+    post:
+      tags: [equipe]
+      operationId: criarProfissional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfissionalNovo" }
+      responses:
+        "201":
+          description: Profissional criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profissional" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+
+  /api/v1/profissionais/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [equipe]
+      operationId: atualizarProfissional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfissionalAtualizar" }
+      responses:
+        "200":
+          description: Profissional atualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profissional" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+
+  /api/v1/profissionais/{id}/expedientes:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [equipe]
+      operationId: listarExpedientes
+      responses:
+        "200":
+          description: Expediente semanal do profissional
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Expediente" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+    put:
+      tags: [equipe]
+      operationId: salvarExpedientes
+      summary: Substitui o expediente semanal inteiro do profissional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExpedientesSalvar" }
+      responses:
+        "200":
+          description: Expediente salvo
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Expediente" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+
+  /api/v1/bloqueios:
+    get:
+      tags: [equipe]
+      operationId: listarBloqueios
+      parameters:
+        - $ref: "#/components/parameters/De"
+        - $ref: "#/components/parameters/Ate"
+      responses:
+        "200":
+          description: Bloqueios que tocam o período
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Bloqueio" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+    post:
+      tags: [equipe]
+      operationId: criarBloqueio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BloqueioNovo" }
+      responses:
+        "201":
+          description: Bloqueio criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Bloqueio" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+
+  /api/v1/bloqueios/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    delete:
+      tags: [equipe]
+      operationId: removerBloqueio
+      responses:
+        "204": { description: Bloqueio removido }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+
+  /api/v1/itens:
+    get:
+      tags: [itens]
+      operationId: listarItens
+      responses:
+        "200":
+          description: Itens do catálogo (na fase 1, só serviços)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Item" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+    post:
+      tags: [itens]
+      operationId: criarItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemNovo" }
+      responses:
+        "201":
+          description: Item criado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Item" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+
+  /api/v1/itens/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [itens]
+      operationId: atualizarItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemAtualizar" }
+      responses:
+        "200":
+          description: Item atualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Item" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+
+  /api/v1/agendamentos:
+    get:
+      tags: [agenda]
+      operationId: listarAgendamentos
+      parameters:
+        - $ref: "#/components/parameters/De"
+        - $ref: "#/components/parameters/Ate"
+        - name: profissionalId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Agendamentos que tocam o período
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Agendamento" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+    post:
+      tags: [agenda]
+      operationId: criarAgendamento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgendamentoNovo" }
+      responses:
+        "201":
+          description: Agendamento marcado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Agendamento" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflito" }
+        "422": { $ref: "#/components/responses/ForaDaAgenda" }
+
+  /api/v1/agendamentos/{id}/remarcar:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [agenda]
+      operationId: remarcarAgendamento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Remarcar" }
+      responses:
+        "200":
+          description: Agendamento remarcado (volta para `marcado`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Agendamento" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+        "409": { $ref: "#/components/responses/Conflito" }
+        "422": { $ref: "#/components/responses/ForaDaAgenda" }
+
+  /api/v1/agendamentos/{id}/status:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [agenda]
+      operationId: mudarStatusAgendamento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MudarStatus" }
+      responses:
+        "200":
+          description: Status alterado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Agendamento" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "403": { $ref: "#/components/responses/Proibido" }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+        "422": { $ref: "#/components/responses/ForaDaAgenda" }
+
+  /api/v1/horarios-livres:
+    get:
+      tags: [agenda]
+      operationId: listarHorariosLivres
+      summary: Horários livres de verdade (expediente, bloqueios, duração e agendamentos)
+      parameters:
+        - name: itemId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: data
+          in: query
+          required: true
+          description: Dia no fuso do negócio
+          schema: { type: string, format: date }
+        - name: profissionalId
+          in: query
+          required: false
+          description: Sem ele, considera todos os profissionais que fazem o serviço
+          schema: { type: string, format: uuid }
+        - name: ignorarAgendamentoId
+          in: query
+          required: false
+          description: Ao remarcar, não conta o próprio agendamento como ocupado
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Horários livres do dia
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HorariosLivres" }
+        "400": { $ref: "#/components/responses/Invalido" }
+        "401": { $ref: "#/components/responses/NaoAutenticado" }
+        "404": { $ref: "#/components/responses/NaoEncontrado" }
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    De:
+      name: de
+      in: query
+      required: true
+      description: Início do período (instante ISO 8601)
+      schema: { type: string, format: date-time }
+    Ate:
+      name: ate
+      in: query
+      required: true
+      description: Fim do período, exclusivo (instante ISO 8601)
+      schema: { type: string, format: date-time }
+
+  responses:
+    Invalido:
+      description: Dados inválidos
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+    NaoAutenticado:
+      description: Sem sessão válida
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+    Proibido:
+      description: O papel do usuário não permite esta ação
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+    NaoEncontrado:
+      description: Não existe (ou é de outro negócio)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+    Conflito:
+      description: Horário ocupado. Vem com sugestões de horários livres
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+    ForaDaAgenda:
+      description: Fora do expediente, em bloqueio, no passado ou mudança de status não permitida
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Erro" }
+
+  schemas:
+    Erro:
+      type: object
+      required: [codigo, mensagem]
+      properties:
+        codigo:
+          type: string
+          enum:
+            - nao_autenticado
+            - proibido
+            - invalido
+            - nao_encontrado
+            - horario_ocupado
+            - fora_do_expediente
+            - em_bloqueio
+            - no_passado
+            - transicao_invalida
+            - nao_pode_remarcar
+            - profissional_nao_faz_servico
+            - profissional_inativo
+            - item_inativo
+            - interno
+        mensagem: { type: string }
+        detalhes: {}
+        sugestoes:
+          type: array
+          items: { $ref: "#/components/schemas/HorarioLivre" }
+
+    Idioma:
+      type: string
+      enum: [pt-BR, es, en]
+
+    Papel:
+      type: string
+      enum: [dono, gerente, funcionario]
+
+    Tema:
+      type: object
+      required: [primaria]
+      properties:
+        primaria:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+          example: "#0e7490"
+
+    Negocio:
+      type: object
+      required: [id, nome, slug, plano, fuso, idiomaPadrao, tema]
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string }
+        slug: { type: string }
+        plano:
+          type: string
+          enum: [bot, bot_agenda, bot_suite, bot_suite_ia]
+        fuso: { type: string, example: America/Sao_Paulo }
+        idiomaPadrao: { $ref: "#/components/schemas/Idioma" }
+        tema: { $ref: "#/components/schemas/Tema" }
+
+    NegocioAtualizar:
+      type: object
+      properties:
+        nome: { type: string, minLength: 2, maxLength: 80 }
+        fuso: { type: string, minLength: 3, maxLength: 64 }
+        idiomaPadrao: { $ref: "#/components/schemas/Idioma" }
+        tema: { $ref: "#/components/schemas/Tema" }
+
+    Usuario:
+      type: object
+      required: [id, nome, email, idioma]
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string }
+        email: { type: string }
+        idioma: { $ref: "#/components/schemas/Idioma" }
+
+    Sessao:
+      type: object
+      required: [usuario, negocio, papel, modo]
+      properties:
+        usuario: { $ref: "#/components/schemas/Usuario" }
+        negocio: { $ref: "#/components/schemas/Negocio" }
+        papel: { $ref: "#/components/schemas/Papel" }
+        modo:
+          type: string
+          enum: [desenvolvimento, firebase]
+
+    Entrar:
+      type: object
+      properties:
+        idToken:
+          type: string
+          description: Token do Firebase. Sem ele, só funciona no modo de desenvolvimento (usuário de teste)
+
+    Profissional:
+      type: object
+      required: [id, nome, cor, ativo, itemIds]
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string }
+        cor:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        ativo: { type: boolean }
+        itemIds:
+          type: array
+          description: Serviços que o profissional faz
+          items: { type: string, format: uuid }
+
+    ProfissionalNovo:
+      type: object
+      required: [nome]
+      properties:
+        nome: { type: string, minLength: 2, maxLength: 80 }
+        cor:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        itemIds:
+          type: array
+          items: { type: string, format: uuid }
+
+    ProfissionalAtualizar:
+      type: object
+      properties:
+        nome: { type: string, minLength: 2, maxLength: 80 }
+        cor:
+          type: string
+          pattern: "^#[0-9a-fA-F]{6}$"
+        ativo: { type: boolean }
+        itemIds:
+          type: array
+          items: { type: string, format: uuid }
+
+    Expediente:
+      type: object
+      required: [diaSemana, inicio, fim]
+      properties:
+        diaSemana:
+          type: integer
+          minimum: 0
+          maximum: 6
+          description: 0 = domingo … 6 = sábado
+        inicio:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          example: "09:00"
+        fim:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$|^24:00$"
+          example: "18:00"
+
+    ExpedientesSalvar:
+      type: object
+      required: [expedientes]
+      properties:
+        expedientes:
+          type: array
+          maxItems: 42
+          items: { $ref: "#/components/schemas/Expediente" }
+
+    Bloqueio:
+      type: object
+      required: [id, profissionalId, inicio, fim, motivo]
+      properties:
+        id: { type: string, format: uuid }
+        profissionalId:
+          description: Nulo = vale para todos os profissionais
+          type: [string, "null"]
+          format: uuid
+        inicio: { type: string, format: date-time }
+        fim: { type: string, format: date-time }
+        motivo: { type: string }
+
+    BloqueioNovo:
+      type: object
+      required: [inicio, fim, motivo]
+      properties:
+        profissionalId:
+          type: [string, "null"]
+          format: uuid
+        inicio: { type: string, format: date-time }
+        fim: { type: string, format: date-time }
+        motivo: { type: string, minLength: 1, maxLength: 120 }
+
+    Item:
+      type: object
+      required: [id, tipo, nome, descricao, precoCentavos, duracaoMin, ativo]
+      properties:
+        id: { type: string, format: uuid }
+        tipo:
+          type: string
+          enum: [servico]
+        nome: { type: string }
+        descricao: { type: string }
+        precoCentavos: { type: integer, minimum: 0 }
+        duracaoMin: { type: integer, minimum: 5, maximum: 720 }
+        ativo: { type: boolean }
+
+    ItemNovo:
+      type: object
+      required: [nome, precoCentavos, duracaoMin]
+      properties:
+        nome: { type: string, minLength: 2, maxLength: 80 }
+        descricao: { type: string, maxLength: 500 }
+        precoCentavos: { type: integer, minimum: 0, maximum: 100000000 }
+        duracaoMin: { type: integer, minimum: 5, maximum: 720 }
+
+    ItemAtualizar:
+      type: object
+      properties:
+        nome: { type: string, minLength: 2, maxLength: 80 }
+        descricao: { type: string, maxLength: 500 }
+        precoCentavos: { type: integer, minimum: 0, maximum: 100000000 }
+        duracaoMin: { type: integer, minimum: 5, maximum: 720 }
+        ativo: { type: boolean }
+
+    Status:
+      type: string
+      enum: [marcado, confirmado, chegou, atendido, faltou, cancelado]
+
+    Origem:
+      type: string
+      enum: [painel, bot]
+
+    ClienteResumo:
+      type: object
+      required: [id, nome, telefone]
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string }
+        telefone:
+          type: [string, "null"]
+          description: E.164 (+5511999990000)
+
+    Agendamento:
+      type: object
+      required:
+        [id, cliente, profissionalId, profissionalNome, itemId, itemNome, inicio, fim, status, origem, precoCentavos]
+      properties:
+        id: { type: string, format: uuid }
+        cliente: { $ref: "#/components/schemas/ClienteResumo" }
+        profissionalId: { type: string, format: uuid }
+        profissionalNome: { type: string }
+        profissionalCor: { type: string }
+        itemId: { type: string, format: uuid }
+        itemNome: { type: string }
+        inicio: { type: string, format: date-time }
+        fim: { type: string, format: date-time }
+        status: { $ref: "#/components/schemas/Status" }
+        origem: { $ref: "#/components/schemas/Origem" }
+        precoCentavos: { type: integer }
+
+    AgendamentoNovo:
+      type: object
+      required: [cliente, profissionalId, itemId, inicio]
+      properties:
+        cliente:
+          type: object
+          required: [nome]
+          properties:
+            nome: { type: string, minLength: 2, maxLength: 120 }
+            telefone: { type: string, maxLength: 30 }
+        profissionalId: { type: string, format: uuid }
+        itemId: { type: string, format: uuid }
+        inicio: { type: string, format: date-time }
+
+    Remarcar:
+      type: object
+      required: [inicio]
+      properties:
+        inicio: { type: string, format: date-time }
+        profissionalId: { type: string, format: uuid }
+
+    MudarStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { $ref: "#/components/schemas/Status" }
+
+    HorarioLivre:
+      type: object
+      required: [inicio, fim, profissionalId]
+      properties:
+        inicio: { type: string, format: date-time }
+        fim: { type: string, format: date-time }
+        profissionalId: { type: string, format: uuid }
+
+    HorariosLivres:
+      type: object
+      required: [data, fuso, horarios]
+      properties:
+        data: { type: string, format: date }
+        fuso: { type: string }
+        horarios:
+          type: array
+          items: { $ref: "#/components/schemas/HorarioLivre" }

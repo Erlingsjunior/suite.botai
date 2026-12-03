@@ -1,0 +1,5 @@
+{
+  "extends": "@suite/config/tsconfig.base.json",
+  "compilerOptions": { "allowImportingTsExtensions": true },
+  "include": ["src", "kubb.config.ts"]
+}
