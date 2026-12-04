@@ -166,7 +166,7 @@ Os 4 planos e o teste de 7 dias da seção 11 do [desenho da suíte](DESENHO-DA-
 ## 10. Segurança e LGPD
 
 - **Uma conta para tudo aumenta o estrago se ela for roubada:** e-mail confirmado obrigatório, login com Google, aviso de novo aparelho, e verificação em duas etapas opcional depois.
-- **Dados de backend não aparecem para o app.** Direitos, saldos e cobranças não são graváveis nem legíveis além do que a pessoa precisa ver. ⚠️ Hoje a Tagged deixa o dono de uma carteira profissional (`proWallets`) mudar o próprio saldo: **a correção foi pedida à sessão de segurança da Tagged em 04/12/2026**.
+- **Dados de backend não aparecem para o app.** Direitos, saldos e cobranças não são graváveis nem legíveis além do que a pessoa precisa ver. A carteira profissional da Tagged já segue essa regra desde a versão 1.8.2 (04/12/2026): só o servidor grava, e só o dono e o admin leem.
 - **Cada produto vê só o que precisa** da conta (nome, e-mail, foto).
 - **Apagar a conta** no Hub apaga ou anonimiza em todos os produtos.
 - **Nenhum produto guarda cartão ou dados bancários.** Só o ID da cobrança e o status.
@@ -193,7 +193,7 @@ Os 4 planos e o teste de 7 dias da seção 11 do [desenho da suíte](DESENHO-DA-
 
 | # | Etapa | Pronto quando |
 |---|---|---|
-| 1 | **Fechar a carteira da Tagged** (regra do `proWallets`) | O app não consegue mais mudar saldo |
+| 1 | ✅ **Fechar a carteira da Tagged** | Feito em 04/12/2026 (app 1.8.2, regras publicadas) |
 | 2 | **Direitos na conta:** coleção `contas`, regras, `concederTeste` e `confirmarPagamento` | Uma conta ganha "Suíte em teste" e perde quando vence |
 | 3 | **Suíte com a Conta T.I.Sunami:** login + trava + primeiro acesso | Entrar em suite.tisunami.com; sem direito, não vê o painel |
 | 4 | **Hub v1:** `/login`, `/conta`, `/conta/suite`, `/conta/pagamentos`, saldo, painel de PIX, Marina | Testar a Suíte 7 dias, colocar saldo e pagar pelo Hub |
